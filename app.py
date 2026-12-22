@@ -2,25 +2,27 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
+# Cấu hình trang
 st.set_page_config(page_title="Quản lý điểm sinh viên", layout="wide")
 
-# Tiêu đề chính
+# 1. Tiêu đề ứng dụng
 st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
 
-# Dữ liệu & xử lý
+# 2. Tạo DataFrame 10 sinh viên
 data = {
-    "Ho_ten": ["An", "Bình", "Chi", "Dũng", "Hà", "Lan", "Minh", "Nam", "Phúc", "Trang"],
-    "Chuyen_can": [9.0, 8.5, 7.0, 9.5, 8.0, 7.5, 8.5, 6.5, 9.0, 9.5],
-    "Giua_ky":    [8.0, 7.5, 6.0, 8.5, 7.0, 6.5, 8.0, 5.5, 8.5, 9.0],
-    "Cuoi_ky":    [8.5, 8.0, 5.5, 9.0, 7.5, 7.0, 8.5, 5.0, 8.0, 9.5],
+    "Họ tên": ["An", "Bình", "Chi", "Dũng", "Hà", "Lan", "Minh", "Nam", "Phúc", "Trang"],
+    "Chuyên cần": [8.0, 8.5, 7.0, 9.0, 7.5, 6.0, 9.0, 7.0, 8.0, 9.5],
+    "Giữa kỳ": [7.5, 8.0, 6.5, 9.0, 7.0, 6.0, 8.5, 7.0, 7.5, 9.0],
+    "Cuối kỳ": [7.8, 8.3, 6.3, 9.2, 7.1, 5.6, 8.5, 6.8, 7.3, 9.4]
 }
 df = pd.DataFrame(data)
-df["Tong_ket"] = (
-    0.20 * df["Chuyen_can"]
-    + 0.30 * df["Giua_ky"]
-    + 0.50 * df["Cuoi_ky"]
+
+# Tính điểm tổng kết: 20% Chuyên cần + 30% Giữa kỳ + 50% Cuối kỳ
+df["Tổng kết"] = (
+    0.2 * df["Chuyên cần"] + 0.3 * df["Giữa kỳ"] + 0.5 * df["Cuối kỳ"]
 ).round(2)
 
+# Xếp loại theo thang điểm quy định
 def xep_loai(diem):
     if diem >= 8.5:
         return "Giỏi"
@@ -28,63 +30,72 @@ def xep_loai(diem):
         return "Khá"
     elif diem >= 5.0:
         return "Trung bình"
-    return "Yếu"
+    else:
+        return "Yếu"
 
-df["Xep_loai"] = df["Tong_ket"].apply(xep_loai)
+df["Xếp loại"] = df["Tổng kết"].apply(xep_loai)
 
-# Bảng điểm 10 sinh viên
-st.subheader("Bảng điểm sinh viên")
-df_display = df.rename(columns={
-    "Ho_ten": "Họ tên",
-    "Chuyen_can": "Chuyên cần",
-    "Giua_ky": "Giữa kỳ",
-    "Cuoi_ky": "Cuối kỳ",
-    "Tong_ket": "Tổng kết",
-    "Xep_loai": "Xếp loại",
-})
-st.dataframe(df_display, use_container_width=True, hide_index=True)
+# 3. Hiển thị bảng điểm 10 sinh viên
+st.subheader("Bảng điểm của 10 sinh viên")
+st.dataframe(
+    df[["Họ tên", "Chuyên cần", "Giữa kỳ", "Cuối kỳ", "Tổng kết", "Xếp loại"]],
+    use_container_width=True
+)
 
-# Thống kê tổng quan
+# 4. Hiển thị thống kê: Điểm TB lớp, Cao nhất, Thấp nhất, Số SV đạt
 st.subheader("Thống kê lớp")
-diem_tb = df["Tong_ket"].mean()
-sv_max = df.loc[df["Tong_ket"].idxmax()]
-sv_min = df.loc[df["Tong_ket"].idxmin()]
-so_dat = int((df["Tong_ket"] >= 5.0).sum())
+diem_tb_lop = round(df["Tổng kết"].mean(), 2)
+max_diem = df["Tổng kết"].max()
+min_diem = df["Tổng kết"].min()
 
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Điểm TB lớp", f"{diem_tb:.2f}")
-c2.metric("Cao nhất", f"{sv_max['Ho_ten']} ({sv_max['Tong_ket']})")
-c3.metric("Thấp nhất", f"{sv_min['Ho_ten']} ({sv_min['Tong_ket']})")
-c4.metric("Số SV đạt", f"{so_dat} / {len(df)}")
+sv_cao_nhat = df[df["Tổng kết"] == max_diem]["Họ tên"].tolist()
+sv_thap_nhat = df[df["Tổng kết"] == min_diem]["Họ tên"].tolist()
+so_sv_dat = int((df["Tổng kết"] >= 5.0).sum())
 
-# Tra cứu từng sinh viên
-st.subheader("Tra cứu chi tiết sinh viên")
-selected_name = st.selectbox("Chọn sinh viên", df["Ho_ten"].tolist())
-sv = df[df["Ho_ten"] == selected_name].iloc[0]
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Điểm trung bình của lớp", f"{diem_tb_lop:.2f}")
+col2.metric("Điểm tổng kết cao nhất", f"{max_diem:.2f}", f"SV: {', '.join(sv_cao_nhat)}")
+col3.metric("Điểm tổng kết thấp nhất", f"{min_diem:.2f}", f"SV: {', '.join(sv_thap_nhat)}")
+col4.metric("Số sinh viên đạt (≥ 5.0)", f"{so_sv_dat} sinh viên")
 
-sc1, sc2, sc3, sc4, sc5 = st.columns(5)
-sc1.metric("Chuyên cần", sv["Chuyen_can"])
-sc2.metric("Giữa kỳ", sv["Giua_ky"])
-sc3.metric("Cuối kỳ", sv["Cuoi_ky"])
-sc4.metric("Tổng kết", sv["Tong_ket"])
-sc5.metric("Xếp loại", sv["Xep_loai"])
+# 5. Danh sách xổ xuống (Selectbox) chọn sinh viên và hiển thị chi tiết
+st.subheader("Tra cứu điểm chi tiết theo sinh viên")
+sv_duoc_chon = st.selectbox("Chọn một sinh viên:", df["Họ tên"])
+chi_tiet = df[df["Họ tên"] == sv_duoc_chon].iloc[0]
 
-# Biểu đồ cột điểm tổng kết
-st.subheader("Biểu đồ điểm tổng kết")
-fig, ax = plt.subplots(figsize=(8, 4.5))
-ax.barh(df["Ho_ten"], df["Tong_ket"])
-ax.set_title("Điểm tổng kết của 10 sinh viên")
-ax.set_xlabel("Điểm tổng kết")
-ax.set_ylabel("Sinh viên")
-ax.set_xlim(0, 10)
-ax.invert_yaxis()
-ax.grid(axis="x", linestyle="--", alpha=0.5)
+c1, c2, c3, c4, c5 = st.columns(5)
+c1.metric("Chuyên cần", chi_tiet["Chuyên cần"])
+c2.metric("Giữa kỳ", chi_tiet["Giữa kỳ"])
+c3.metric("Cuối kỳ", chi_tiet["Cuối kỳ"])
+c4.metric("Điểm tổng kết", f"{chi_tiet['Tổng kết']:.2f}")
+c5.metric("Xếp loại", chi_tiet["Xếp loại"])
+
+# 6. Biểu đồ cột điểm tổng kết của 10 sinh viên
+st.subheader("Biểu đồ cột điểm tổng kết của 10 sinh viên")
+fig, ax = plt.subplots(figsize=(10, 4.5))
+bars = ax.bar(df["Họ tên"], df["Tổng kết"], color="#4A90E2")
+ax.set_title("Biểu đồ điểm tổng kết của 10 sinh viên")
+ax.set_xlabel("Họ tên sinh viên")
+ax.set_ylabel("Điểm tổng kết")
+ax.set_ylim(0, 10)
+ax.grid(axis="y", linestyle="--", alpha=0.5)
+
+for bar in bars:
+    h = bar.get_height()
+    ax.text(
+        bar.get_x() + bar.get_width() / 2,
+        h + 0.15,
+        f"{h:.2f}",
+        ha="center",
+        va="bottom",
+        fontsize=9
+    )
+
 st.pyplot(fig)
 
-# Footer chữ nhỏ (nhớ sửa họ tên và MSSV thật của bạn)
+# 7. Họ tên và MSSV ở cuối trang với kích thước chữ nhỏ
+st.markdown("---")
 st.markdown(
-    "<p style='font-size: 12px; color: gray; text-align: center; margin-top: 24px;'>"
-    "Người thực hiện: Họ và tên — MSSV: 082308012501"
-    "</p>",
-    unsafe_allow_html=True,
+    "<p style='font-size: 12px; color: #666666; text-align: center;'>Thực hiện bởi: Ngô Minh Như — MSSV: 082308012501</p>",
+    unsafe_allow_html=True
 )
