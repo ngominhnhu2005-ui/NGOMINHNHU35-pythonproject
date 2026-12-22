@@ -95,7 +95,7 @@ st.pyplot(fig)
 # Footer chữ nhỏ (nhớ sửa họ tên và MSSV thật của bạn)
 st.markdown(
     "<p style='font-size: 12px; color: gray; text-align: center; margin-top: 24px;'>"
-    "Người thực hiện: Họ và tên — MSSV: 00000000"
+    "Người thực hiện: Họ và tên — MSSV: 082308012501"
     "</p>",
     unsafe_allow_html=True,
 )
