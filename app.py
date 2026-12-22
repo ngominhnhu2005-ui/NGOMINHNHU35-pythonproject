@@ -9,21 +9,10 @@ st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
 
 # Dữ liệu & xử lý
 data = {
-   import streamlit as st
-import pandas as pd
-import matplotlib.pyplot as plt
-
-st.set_page_config(page_title="Quản lý điểm sinh viên", layout="wide")
-
-# Tiêu đề chính
-st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
-
-# Dữ liệu & xử lý
-data = {
-    "Ho_ten": ["An", "Bình", "Chi", "Dũng", "Hà", "Lan", "Minh", "Nam", "Phúc", "Trang"],
-    "Chuyen_can": [9.0, 8.5, 7.0, 9.5, 8.0, 7.5, 8.5, 6.5, 9.0, 9.5],
-    "Giua_ky":    [8.0, 7.5, 6.0, 8.5, 7.0, 6.5, 8.0, 5.5, 8.5, 9.0],
-    "Cuoi_ky":    [8.5, 8.0, 5.5, 9.0, 7.5, 7.0, 8.5, 5.0, 8.0, 9.5],
+   "Họ tên": ["An", "Bình", "Chi", "Dũng", "Hà", "Lan", "Minh", "Nam", "Phúc", "Trang"],
+"Chuyên cần": [8.0, 8.5, 7.0, 9.0, 7.5, 6.0, 9.0, 7.0, 8.0, 9.5],
+"Giữa kỳ": [7.5, 8.0, 6.5, 9.0, 7.0, 6.0, 8.5, 7.0, 7.5, 9.0],
+"Cuối kỳ": [7.8, 8.3, 6.3, 9.2, 7.1, 5.6, 8.5, 6.8, 7.3, 9.4]
 }
 df = pd.DataFrame(data)
 df["Tong_ket"] = (
@@ -82,7 +71,7 @@ sc5.metric("Xếp loại", sv["Xep_loai"])
 
 # Biểu đồ cột điểm tổng kết
 st.subheader("Biểu đồ điểm tổng kết")
-fig, ax = plt.subplots(figsize=(, 4.5))
+fig, ax = plt.subplots(figsize=(10, 4.5))
 ax.barh(df["Ho_ten"], df["Tong_ket"])
 ax.set_title("Điểm tổng kết của 10 sinh viên")
 ax.set_xlabel("Điểm tổng kết")
@@ -99,4 +88,3 @@ st.markdown(
     "</p>",
     unsafe_allow_html=True,
 )
-
